@@ -1,0 +1,91 @@
+DEFECT REPORT: StringUtils — дефекты реализации
+
+ID: D-001
+Component: StringUtils.contains
+Severity: Medium
+Priority: High
+
+Description:
+В исходной реализации метод contains использует try/except и index вместо оператора in.
+Это избыточно, менее читаемо и не даёт преимуществ перед стандартной конструкцией.
+
+Steps to reproduce:
+1. Вызвать StringUtils.contains("SkyPro", "U").
+2. Наблюдать использование try/except для определения отсутствия символа.
+
+Expected behavior:
+Использовать оператор in для проверки вхождения подстроки.
+
+Actual behavior:
+Используется try/except с перехватом ValueError.
+
+Fix:
+Заменить реализацию на: return symbol in string.
+
+
+ID: D-002
+Component: StringUtils.delete_symbol
+Severity: Low
+Priority: Medium
+
+Description:
+Перед вызовом replace выполняется лишняя проверка через self.contains.
+Метод replace корректно обрабатывает отсутствие подстроки и ничего не делает.
+
+Steps to reproduce:
+1. Вызвать StringUtils.delete_symbol("test", "x").
+2. Наблюдать избыточный вызов contains.
+
+Expected behavior:
+Вызывать replace напрямую без предварительной проверки.
+
+Actual behavior:
+Выполняется проверка через contains, затем replace.
+
+Fix:
+Убрать проверку и вернуть string.replace(symbol, "").
+
+
+ID: D-003
+Component: Все методы StringUtils
+Severity: High
+Priority: Critical
+
+Description:
+Методы не обрабатывают входное значение None. При передаче None возникает AttributeError.
+
+Steps to reproduce:
+1. Вызвать StringUtils.capitalize(None).
+2. Получить AttributeError: 'NoneType' object has no attribute 'capitalize'.
+
+Expected behavior:
+Корректно обрабатывать None (вернуть пустую строку или выбросить понятное исключение).
+
+Actual behavior:
+Падение с AttributeError.
+
+Fix:
+Добавить проверку if string is None и вернуть "" (или обработать явно).
+
+
+ID: D-004
+Component: StringUtils.trim
+Severity: Low
+Priority: Low
+
+Description:
+Реализация trim вручную удаляет только обычный пробел циклом.
+Не удаляются другие пробельные символы (табуляция, перевод строки и т.д.).
+
+Steps to reproduce:
+1. Вызвать StringUtils.trim("\t\n skypro").
+2. Наблюдать, что ведущие \t и \n не удаляются.
+
+Expected behavior:
+Удалить все пробельные символы в начале строки.
+
+Actual behavior:
+Удаляется только обычный пробел.
+
+Fix:
+Использовать string.lstrip() вместо ручного цикла.
