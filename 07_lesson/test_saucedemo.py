@@ -9,6 +9,7 @@ from inventory_page import InventoryPage
 from cart_page import CartPage
 from checkout_page import CheckoutPage
 
+
 @pytest.fixture
 def driver():
     options = FirefoxOptions()
@@ -18,6 +19,7 @@ def driver():
     d = webdriver.Firefox(service=service, options=options)
     yield d
     d.quit()
+
 
 def test_saucedemo_checkout(driver):
     login_page = LoginPage(driver)
@@ -40,4 +42,3 @@ def test_saucedemo_checkout(driver):
 
     total = cart_page.get_total()
     assert total == 58.29
-    

@@ -1,6 +1,7 @@
 import pytest
 from calculator_page import CalculatorPage
 
+
 @pytest.fixture
 def driver():
     from selenium import webdriver
@@ -13,6 +14,7 @@ def driver():
     d = webdriver.Chrome(service=service, options=options)
     yield d
     d.quit()
+
 
 def test_slow_calculator(driver):
     page = CalculatorPage(driver)

@@ -2,6 +2,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 
+
 class LoginPage:
     def __init__(self, driver, wait_timeout=15):
         self.driver = driver
