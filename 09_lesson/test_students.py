@@ -9,17 +9,20 @@ def setup_subject():
     session = SessionLocal()
     subject_id = None
     try:
-        result = session.execute(text(
-            "SELECT subject_id FROM subject LIMIT 1"))
+        result = session.execute(
+            text("SELECT subject_id FROM subject LIMIT 1")
+        )
         row = result.fetchone()
 
         if row:
             subject_id = row[0]
         else:
             res = session.execute(
-                text("INSERT INTO subject ("
-                     "name) VALUES (:name) RETURNING subject_id"),
-                {"name": "Test Subject"}
+                text(
+                    "INSERT INTO subject "
+                    "(" "name) VALUES (:name) RETURNING subject_id"
+                ),
+                {"name": "Test Subject"},
             )
             session.commit()
             subject_id = res.scalar()
@@ -48,8 +51,8 @@ def test_create_student(setup_subject):
             {
                 "level": "Pre-Intermediate",
                 "education_form": "group",
-                "subject_id": subject_id
-            }
+                "subject_id": subject_id,
+            },
         )
         session.commit()
 
@@ -83,15 +86,13 @@ def test_update_student(setup_subject):
                 VALUES (:level, :education_form, :subject_id)
                 RETURNING user_id
             """),
-            {
-                "level": "Beginner",
-                "education_form": "group",
-                "subject_id": subject_id
-            }
+            {"level": "Beginner",
+             "education_form": "group", "subject_id": subject_id},
         )
         session.commit()
         student_id = create_res.scalar()
-        assert student_id is not None, "Не удалось получить ID созданного студента"
+        assert student_id is not None, \
+            "Не удалось получить ID созданного студента"
 
         # 2. Обновляем данные (исправленная логика)
         new_level = "Intermediate"
@@ -99,34 +100,31 @@ def test_update_student(setup_subject):
 
         session.execute(
             text("""
-                UPDATE student 
-                SET level = :new_level, education_form = :new_form 
+                UPDATE student
+                SET level = :new_level, education_form = :new_form
                 WHERE user_id = :id
             """),
-            {
-                "new_level": new_level,
-                "new_form": new_form,
-                "id": student_id
-            }
+            {"new_level": new_level, "new_form": new_form, "id": student_id},
         )
         session.commit()
 
         # 3. Проверяем, что данные действительно обновились
         check = session.execute(
-            text(
-                "SELECT level, education_form "
-                "FROM student WHERE user_id = :id"
-            ),
-            {"id": student_id}
+            text("SELECT level,"
+                 " education_form " "FROM student WHERE user_id = :id"),
+            {"id": student_id},
         )
         row = check.mappings().first()
 
-        assert row is not None, \
-            "Студент не найден после обновления"
-        assert row["level"] == new_level, \
-            f"Уровень не обновился: ожидалось {new_level}, получено {row['level']}"
-        assert row["education_form"] == new_form, \
-            f"Форма обучения не обновилась: ожидалось {new_form}, получено {row['education_form']}"
+        assert row is not None, "Студент не найден после обновления"
+        assert (
+            row["level"] == new_level
+        ), (f"Уровень не обновился: ожидалось {new_level},"
+            f" получено {row['level']}")
+        assert (
+            row["education_form"] == new_form
+        ), (f"Форма обучения не обновилась: ожидалось "
+            f"{new_form}, получено {row['education_form']}")
 
     except Exception as e:
         session.rollback()
@@ -143,6 +141,7 @@ def test_update_student(setup_subject):
             except Exception:
                 session.rollback()
 
+
 def test_delete_student(setup_subject):
     """Тест на удаление студента"""
     session = SessionLocal()
@@ -157,11 +156,8 @@ def test_delete_student(setup_subject):
                 VALUES (:level, :education_form, :subject_id)
                 RETURNING user_id
             """),
-            {
-                "level": "Advanced",
-                "education_form": "group",
-                "subject_id": subject_id
-            }
+            {"level": "Advanced", "education_form": "group",
+             "subject_id": subject_id},
         )
         session.commit()
         student_id = create_res.scalar()
@@ -176,14 +172,14 @@ def test_delete_student(setup_subject):
 
         # Выполняем удаление
         session.execute(
-            text("DELETE FROM student WHERE user_id = :id"),
-            {"id": student_id}
+            text("DELETE FROM student WHERE user_id = :id"), {"id": student_id}
         )
         session.commit()
 
         # Проверяем отсутствие записи после удаления
         check_after = session.execute(
-            text("SELECT * FROM student WHERE user_id = :id"),
+            text(
+                "SELECT * FROM student WHERE user_id = :id"),
             {"id": student_id}
         )
         assert check_after.fetchone() is None, "Студент не был удален из базы"
