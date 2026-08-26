@@ -1,22 +1,15 @@
 import pytest
 from selenium import webdriver
+import pytest
+from selenium.webdriver.chrome.options import Options
+from webdriver_manager.chrome import ChromeDriverManager
+from selenium.webdriver.chrome.service import Service
 
-
-@pytest.fixture(scope="session")
+@pytest.fixture
 def driver():
-   driver = webdriver.Chrome()
-   driver.maximize_window()
-   driver.get("https://gitflic.ru/")
-   driver.add_cookie({
-      "name": "SESSION",
-      "value": "ODg3MjAzZDYtZTY4MS00MjNkLWEwZTEtYzUyMjM4MTY2OGZm",
-      "domain": "gitflic.ru"
-   })
-   driver.add_cookie({
-       "name": "cookiesAccepted",
-       "value": "true",
-       "domain": "gitflic.ru"
-   })
-   driver.refresh()
-   yield driver
-   driver.quit()
+    options = Options()
+    # Если хочешь запускать браузер без окна (headless), раскомментируй строку ниже:
+    # options.add_argument("--headless=new")
+    service = Service(ChromeDriverManager().install())
+    d = webdriver.Chrome(service=service, options=options)
+    yield d
